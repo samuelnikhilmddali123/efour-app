@@ -1,0 +1,149 @@
+import React from 'react';
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ChevronLeft } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
+
+const AboutEfourScreen = () => {
+    const navigation = useNavigation();
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={styles.header}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                    <ChevronLeft color="#FFF" size={24} />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>About EFOUR</Text>
+                <View style={{ width: 40 }} />
+            </View>
+
+            <ScrollView contentContainerStyle={styles.content}>
+                <View style={styles.logoContainer}>
+                    <Image
+                        source={{ uri: 'https://via.placeholder.com/150' }}
+                        style={styles.logo}
+                        resizeMode="cover"
+                    />
+                    <Text style={styles.appName}>EFOUR</Text>
+                    <Text style={styles.version}>Version 1.0.0 (Build 520)</Text>
+                </View>
+
+                <Text style={styles.sectionTitle}>What is EFOUR?</Text>
+                <Text style={styles.paragraph}>
+                    EFOUR is Vijayawada's premier open-air family hub located on the scenic banks of the Krishna Efour. We bring together the best of Eat, Enjoy, and Entertainment to create unforgettable experiences for you and your loved ones.
+                </Text>
+
+                <Text style={styles.sectionTitle}>Our Mission</Text>
+                <Text style={styles.paragraph}>
+                    To provide a vibrant and safe space where families and friends can gather, celebrate, and create lasting memories. Whether you're here for the delicious food, thrilling rides, or captivating live events, EFOUR has something for everyone.
+                </Text>
+
+                <Text style={styles.sectionTitle}>Features</Text>
+                <Text style={styles.paragraph}>
+                    • <Text style={styles.bold}>Dining:</Text> Explore a variety of culinary delights from our curated selection of food stalls and restaurants.
+                    {'\n'}• <Text style={styles.bold}>Entertainment:</Text> Enjoy live music, cultural performances, and special events.
+                    {'\n'}• <Text style={styles.bold}>Rides & Games:</Text> Fun-filled activities for kids and adults alike.
+                    {'\n'}• <Text style={styles.bold}>Green Spaces:</Text> Relax in our beautifully landscaped gardens by the Efour.
+                </Text>
+
+                <Text style={styles.sectionTitle}>Contact Us</Text>
+                <Text style={styles.paragraph}>
+                    Address: Padmavathi Ghat, Vijayawada, Andhra Pradesh
+                    {'\n'}Email: support@efour.in
+                    {'\n'}Phone: 070369 23456
+                </Text>
+
+                <View style={styles.footer}>
+                    <Text style={styles.copyright}>© 2026 EFOUR. All rights reserved.</Text>
+                </View>
+
+                <View style={{ height: 40 }} />
+            </ScrollView>
+        </SafeAreaView>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#000',
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        backgroundColor: '#000',
+        borderBottomWidth: 1,
+        borderBottomColor: '#222',
+    },
+    backButton: {
+        width: 40,
+        height: 40,
+        justifyContent: 'center',
+    },
+    headerTitle: {
+        fontSize: 17,
+        fontWeight: '600',
+        color: '#FFF',
+    },
+    content: {
+        padding: 20,
+    },
+    logoContainer: {
+        alignItems: 'center',
+        marginBottom: 30,
+        marginTop: 10,
+    },
+    logo: {
+        width: 100,
+        height: 100,
+        borderRadius: 20,
+        marginBottom: 16,
+    },
+    appName: {
+        fontSize: 28,
+        fontWeight: '900',
+        color: '#FFF',
+        marginBottom: 4,
+        letterSpacing: 1,
+    },
+    version: {
+        fontSize: 14,
+        color: '#8E8E93',
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#FFF',
+        marginTop: 20,
+        marginBottom: 8,
+    },
+    paragraph: {
+        fontSize: 16,
+        color: '#AAA',
+        lineHeight: 24,
+        marginBottom: 10,
+    },
+    bold: {
+        fontWeight: '600',
+        color: '#FFF',
+    },
+    footer: {
+        marginTop: 40,
+        alignItems: 'center',
+        paddingTop: 20,
+        borderTopWidth: 1,
+        borderTopColor: '#222',
+    },
+    copyright: {
+        fontSize: 12,
+        color: '#999',
+    },
+});
+
+export default AboutEfourScreen;
+
+
+

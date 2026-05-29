@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "efour",
+    "slug": "efour",
+    "scheme": "efour",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./src/Untitled design.png",
+    "splash": {
+      "image": "./src/Untitled design.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0A0A"
+    },
+    "newArchEnabled": true,
+    "assetBundlePatterns": [
+      "assets/**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.stackvil.efour",
+      "usesAppleSignIn": true
+    },
+    "web": {},
+    "android": {
+      "package": "com.stackvil.efour",
+      "versionCode": 9,
+      "softwareKeyboardLayoutMode": "pan",
+      "allowBackup": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": "3f20db65-d88f-4cb9-b8ad-066053f2f69d"
+      }
+    }
+  }
+}
