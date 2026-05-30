@@ -24,7 +24,7 @@
     "web": {},
     "android": {
       "package": "com.stackvil.efour",
-      "versionCode": 9,
+      "versionCode": 10,
       "softwareKeyboardLayoutMode": "pan",
       "allowBackup": false
     },
