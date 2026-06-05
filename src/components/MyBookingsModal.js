@@ -27,6 +27,10 @@ const MyBookingsModal = ({ visible, onClose, bookings = [], isLoading = false, o
             iconColor = '#AF52DE';
         }
 
+        if (item.status && item.status.toLowerCase() === 'expired') {
+            statusColor = '#FF3B30'; // Red for expired
+        }
+
         return (
             <TouchableOpacity
                 style={styles.bookingCard}

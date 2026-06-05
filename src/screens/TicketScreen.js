@@ -87,7 +87,7 @@ const TicketScreen = () => {
                     {/* Brand Header */}
                     <View style={styles.brandHeader}>
                         <Image
-                            source={{ uri: 'https://via.placeholder.com/150' }}
+                            source={require('../E4LOGOr.png')}
                             style={styles.brandLogo}
                             resizeMode="contain"
                         />
@@ -97,9 +97,9 @@ const TicketScreen = () => {
                     {/* Top Section - Image & Event Info */}
                     <View style={styles.ticketTop}>
                         <Image
-                            source={booking.image ? { uri: booking.image } : { uri: 'https://via.placeholder.com/150' }}
+                            source={booking.image ? { uri: booking.image } : require('../E4LOGOr.png')}
                             style={styles.eventImage}
-                            resizeMode="cover"
+                            resizeMode={booking.image ? "cover" : "contain"}
                         />
                         <View style={styles.eventOverlay}>
                             <View style={styles.eventTypeBadge}>
@@ -246,6 +246,7 @@ const styles = StyleSheet.create({
     ticketTop: {
         height: 180,
         position: 'relative',
+        backgroundColor: '#000',
     },
     eventImage: {
         width: '100%',

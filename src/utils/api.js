@@ -2,7 +2,36 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { notificationRef } from './notificationRef';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.ethree.in';
+export const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.ethree.in';
+
+export const getImageUrl = (url) => {
+    if (!url || typeof url !== 'string') return null;
+    let cleanUrl = url.trim();
+    if (!cleanUrl) return null;
+    
+    try {
+        if (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')) {
+            const urlObj = new URL(cleanUrl);
+            const host = urlObj.hostname;
+            // If it's a local IP, our API domain, or any IP address, use BASE_URL instead
+            const isIP = /^(\d{1,3}\.){3}\d{1,3}$/.test(host);
+            if (host === 'localhost' || host === '127.0.0.1' || host === 'api.ethree.in' || host === 'ethree.in' || isIP) {
+                cleanUrl = urlObj.pathname + urlObj.search;
+            }
+        }
+    } catch (e) {
+        // Ignore parsing errors, it will be handled below
+    }
+
+    if (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')) {
+        return encodeURI(cleanUrl);
+    }
+    
+    if (!cleanUrl.startsWith('/')) {
+        cleanUrl = '/' + cleanUrl;
+    }
+    return encodeURI(`${BASE_URL}${cleanUrl}`);
+};
 
 const getHeaders = async (isFormData = false) => {
     const token = await AsyncStorage.getItem('token');

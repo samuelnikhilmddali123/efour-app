@@ -27,6 +27,14 @@ export const CartProvider = ({ children }) => {
                 // Extract first item data for display, as used in the new checkout format
                 const firstItem = (b.items && b.items.length > 0) ? b.items[0] : {};
                 
+                const bookingDate = new Date(b.createdAt || b.bookingDate || b.date || Date.now());
+                const isExpired = (Date.now() - bookingDate.getTime()) > 24 * 60 * 60 * 1000;
+                let currentStatus = b.paymentStatus || b.status || 'Confirmed';
+                
+                if (isExpired && ['success', 'confirmed', 'completed', 'paid'].includes(currentStatus.toLowerCase())) {
+                    currentStatus = 'Expired';
+                }
+
                 return {
                     id: b.id || b._id || b.orderId || Math.random().toString(),
                     type: b.type || 'ride',
@@ -36,14 +44,14 @@ export const CartProvider = ({ children }) => {
                     time: b.time || 'Scheduled',
                     tickets: firstItem.quantity || b.quantity || b.tickets || 1,
                     price: b.totalAmount ? `₹${b.totalAmount}` : (firstItem.price ? `₹${firstItem.price}` : (b.price ? `₹${b.price}` : '₹0')),
-                    status: b.paymentStatus || b.status || 'Confirmed'
+                    status: currentStatus
                 };
             });
             
             // Filter out failed or pending payments to only show valid bookings
             const successfulBookings = formatted.filter(b => {
                 const status = (b.status || '').toLowerCase();
-                return ['success', 'confirmed', 'completed', 'paid'].includes(status);
+                return ['success', 'confirmed', 'completed', 'paid', 'expired'].includes(status);
             });
             
             setBookings(successfulBookings);
@@ -116,7 +124,7 @@ export const CartProvider = ({ children }) => {
             const payload = {
                 items,
                 paymentStatus: 'Pending',
-                location: 'E3',
+                location: 'e4',
                 userId: user.userId || user._id || user.id || user.phone?.replace(/\D/g, '').slice(-10) || 'user_123',
                 phone: user?.phone || '9999999999',
                 email: user?.email || 'customer@efour.in',
@@ -164,7 +172,7 @@ export const CartProvider = ({ children }) => {
             const payload = {
                 items,
                 paymentStatus: 'Success',
-                location: 'E3',
+                location: 'e4',
                 userId: user.userId || user._id || user.id || user.phone?.replace(/\D/g, '').slice(-10) || 'user_123'
             };
             

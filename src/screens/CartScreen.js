@@ -8,6 +8,8 @@ import { useAuth } from '../context/AuthContext';
 import { MotiView } from 'moti';
 import NetInfo from '@react-native-community/netinfo';
 import { useEffect, useState } from 'react';
+import { RIDE_DATA } from '../components/RideData';
+import api, { getImageUrl } from '../utils/api';
 
 const SLIDER_IMAGES = [
     { uri: 'https://via.placeholder.com/150' },
@@ -84,6 +86,20 @@ const CartScreen = () => {
     const insets = useSafeAreaInsets();
     const [selectedPayment] = React.useState('UPI');
     const [isConnected, setIsConnected] = useState(true);
+    const [megaCombos, setMegaCombos] = useState([]);
+
+    useEffect(() => {
+        const fetchCombos = async () => {
+            try {
+                const data = await api.get('/api/e4/rides');
+                const combos = (data.rides || data).filter(r => r.isCombo);
+                setMegaCombos(combos);
+            } catch (error) {
+                console.error('Failed to fetch combos:', error);
+            }
+        };
+        fetchCombos();
+    }, []);
 
     useEffect(() => {
         const unsubscribe = NetInfo.addEventListener(state => {
@@ -100,6 +116,96 @@ const CartScreen = () => {
         />
     );
 
+    const suggestedRides = React.useMemo(() => {
+        const availableRides = RIDE_DATA.filter(
+            ride => !cartItems.some(cartItem => cartItem.title.toLowerCase() === ride.title.toLowerCase())
+        );
+        // Shuffle the array to show different suggestions
+        const shuffled = availableRides.sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, 5);
+    }, [cartItems.length]);
+
+    const renderSuggestion = ({ item }) => (
+        <View style={styles.suggestionCard}>
+            <Image source={item.imageSource} style={styles.suggestionImage} />
+            <Text style={styles.suggestionTitle} numberOfLines={1}>{item.title}</Text>
+            <Text style={styles.suggestionPrice}>{item.price}</Text>
+            <TouchableOpacity 
+                style={styles.suggestionAddBtn}
+                onPress={() => addToCart(item)}
+            >
+                <Text style={styles.suggestionAddText}>Add</Text>
+            </TouchableOpacity>
+        </View>
+    );
+
+    const regularRideCount = cartItems.reduce((count, item) => {
+        const isMegaCombo = item.title.toLowerCase().includes('mega combo') || item.isCombo;
+        return count + (isMegaCombo ? 0 : (item.quantity || 1));
+    }, 0);
+
+    const hasMegaComboInCart = cartItems.some(item => 
+        item.title.toLowerCase().includes('mega combo') || item.isCombo
+    );
+
+    const showMegaComboSuggestion = regularRideCount > 4 && !hasMegaComboInCart && megaCombos.length > 0;
+
+    const renderMegaComboSuggestion = () => {
+        if (!showMegaComboSuggestion) return null;
+        
+        return (
+            <View style={styles.megaComboContainer}>
+                <Text style={styles.megaComboHeader}>🔥 Upgrade to Mega Combo!</Text>
+                {megaCombos.map(combo => (
+                    <View key={`combo-${combo.id || combo._id}`} style={styles.megaComboCard}>
+                        <Image 
+                            source={{ uri: getImageUrl(combo.image) || combo.image }} 
+                            style={styles.megaComboImage} 
+                        />
+                        <View style={styles.megaComboDetails}>
+                            <Text style={styles.megaComboTitle}>{combo.name || combo.title}</Text>
+                            <Text style={styles.megaComboDesc}>Get up to {combo.rideCount || 7} rides!</Text>
+                            <Text style={styles.megaComboPrice}>₹{combo.price}</Text>
+                        </View>
+                        <TouchableOpacity 
+                            style={styles.megaComboAddBtn}
+                            onPress={() => addToCart({
+                                ...combo,
+                                id: combo.id || combo._id,
+                                title: combo.name || combo.title,
+                                price: `₹${combo.price}`,
+                                imageSource: { uri: getImageUrl(combo.image) || combo.image },
+                                isCombo: true
+                            })}
+                        >
+                            <Text style={styles.megaComboAddText}>Add</Text>
+                        </TouchableOpacity>
+                    </View>
+                ))}
+            </View>
+        );
+    };
+
+    const ListFooter = () => (
+        <View style={styles.suggestionsContainer}>
+            {renderMegaComboSuggestion()}
+            {suggestedRides.length > 0 && (
+                <>
+                    <Text style={styles.suggestionsHeader}>You might also like</Text>
+                    <FlatList
+                        horizontal
+                        data={suggestedRides}
+                        renderItem={renderSuggestion}
+                        keyExtractor={(item) => `suggest-${item.id}`}
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.suggestionsList}
+                    />
+                </>
+            )}
+            <View style={{ height: 20 }} />
+        </View>
+    );
+
     return (
         <View style={[styles.container, { paddingTop: insets.top }]}>
             <View style={styles.header}>
@@ -114,15 +220,20 @@ const CartScreen = () => {
 
             {cartItems.length === 0 ? (
                 <View style={styles.emptyContainer}>
-                    <ShoppingBag color="#333" size={100} />
-                    <Text style={styles.emptyTitle}>Your cart is empty</Text>
-                    <Text style={styles.emptySubtitle}>Looks like limited items here.</Text>
-                    <TouchableOpacity
-                        style={styles.browseButton}
-                        onPress={() => navigation.navigate('MainTabs')}
-                    >
-                        <Text style={styles.browseButtonText}>Browse Rides</Text>
-                    </TouchableOpacity>
+                    <View style={styles.emptyContent}>
+                        <ShoppingBag color="#333" size={100} />
+                        <Text style={styles.emptyTitle}>Your cart is empty</Text>
+                        <Text style={styles.emptySubtitle}>Looks like limited items here.</Text>
+                        <TouchableOpacity
+                            style={styles.browseButton}
+                            onPress={() => navigation.navigate('MainTabs')}
+                        >
+                            <Text style={styles.browseButtonText}>Browse Rides</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <View style={styles.emptySuggestions}>
+                        <ListFooter />
+                    </View>
                 </View>
             ) : (
                 <>
@@ -131,20 +242,17 @@ const CartScreen = () => {
                         renderItem={renderItem}
                         keyExtractor={(item) => item.id.toString()}
                         contentContainerStyle={styles.listContent}
-                        ListFooterComponent={() => <View style={{ height: 20 }} />}
-
+                        ListFooterComponent={ListFooter}
                     />
                     <View style={styles.footer}>
                         <View style={styles.totalRow}>
                             <View>
                                 <Text style={styles.totalLabel}>Total Amount</Text>
-
                             </View>
                             <Text style={styles.totalValue}>₹{totalPrice.toFixed(2)}</Text>
                         </View>
                         <TouchableOpacity
                             style={styles.checkoutButton}
-
                             onPress={() => {
                                 if (!isConnected) return;
                                 if (!isAuthenticated) {
@@ -165,7 +273,6 @@ const CartScreen = () => {
 
                                 navigation.navigate('Payment', orderData);
                             }}
-
                         >
                             <Text style={[styles.checkoutButtonText, !isConnected && { color: '#666' }]}>
                                 {!isConnected 
@@ -294,9 +401,16 @@ const styles = StyleSheet.create({
     },
     emptyContainer: {
         flex: 1,
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+    },
+    emptyContent: {
+        flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        paddingHorizontal: 40,
+    },
+    emptySuggestions: {
+        marginBottom: 20,
     },
     emptyTitle: {
         fontSize: 20,
@@ -417,6 +531,117 @@ const styles = StyleSheet.create({
     },
     disabledButton: {
         backgroundColor: '#ccc',
+    },
+    suggestionsContainer: {
+        marginTop: 20,
+    },
+    suggestionsHeader: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#FFF',
+        marginBottom: 12,
+    },
+    suggestionsList: {
+        paddingRight: 16,
+    },
+    suggestionCard: {
+        backgroundColor: '#111',
+        borderRadius: 12,
+        padding: 8,
+        marginRight: 12,
+        width: 120,
+        borderWidth: 1,
+        borderColor: '#222',
+        alignItems: 'center',
+    },
+    suggestionImage: {
+        width: 100,
+        height: 100,
+        borderRadius: 8,
+        marginBottom: 8,
+    },
+    suggestionTitle: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#FFF',
+        marginBottom: 4,
+        textAlign: 'center',
+    },
+    suggestionPrice: {
+        fontSize: 12,
+        color: '#D9FF3F',
+        fontWeight: 'bold',
+        marginBottom: 8,
+    },
+    suggestionAddBtn: {
+        backgroundColor: '#D9FF3F',
+        paddingVertical: 6,
+        paddingHorizontal: 20,
+        borderRadius: 8,
+        width: '100%',
+        alignItems: 'center',
+    },
+    suggestionAddText: {
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: '#000',
+    },
+    megaComboContainer: {
+        marginBottom: 20,
+    },
+    megaComboHeader: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#D9FF3F',
+        marginBottom: 12,
+    },
+    megaComboCard: {
+        flexDirection: 'row',
+        backgroundColor: '#1a1a1a',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 12,
+        borderWidth: 1,
+        borderColor: '#D9FF3F',
+        alignItems: 'center',
+    },
+    megaComboImage: {
+        width: 80,
+        height: 80,
+        borderRadius: 8,
+    },
+    megaComboDetails: {
+        flex: 1,
+        marginLeft: 12,
+        justifyContent: 'center',
+    },
+    megaComboTitle: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#FFF',
+        marginBottom: 4,
+    },
+    megaComboDesc: {
+        fontSize: 12,
+        color: '#AAA',
+        marginBottom: 6,
+    },
+    megaComboPrice: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#D9FF3F',
+    },
+    megaComboAddBtn: {
+        backgroundColor: '#D9FF3F',
+        paddingVertical: 8,
+        paddingHorizontal: 16,
+        borderRadius: 8,
+        justifyContent: 'center',
+    },
+    megaComboAddText: {
+        fontSize: 14,
+        fontWeight: 'bold',
+        color: '#000',
     },
 });
 
